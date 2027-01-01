@@ -215,11 +215,11 @@ impl Default for LauncherSettings {
             // Mac apps stay in the Dock when their window closes
             run_in_background: cfg!(target_os = "macos"),
             show_tray_icon: true,
-            dynamic_background_enabled: false,
+            dynamic_background_enabled: true,
             start_maximized: false,
             hide_title_bar_buttons: false,
             window_frame_fix: None,
-            animations_enabled: false,
+            animations_enabled: true,
             high_contrast: false,
             controller_navigation: true,
             fullscreen_workspaces: true,
