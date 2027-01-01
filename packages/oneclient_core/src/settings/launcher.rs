@@ -51,7 +51,7 @@ pub struct ViewState {
     pub filters: BTreeMap<String, String>,
 }
 
-pub const CURRENT_SETTINGS_VERSION: u32 = 3;
+pub const CURRENT_SETTINGS_VERSION: u32 = 4;
 
 const LEGACY_DEFAULT_MEM_MAX: u32 = 4096;
 
@@ -59,7 +59,7 @@ const PRE_V3_MIN_DEFAULT_MEM_MAX: u32 = 2048;
 
 /// Newest game log lines kept in memory for the live log view, `0` keeps the
 /// whole session. The full log is always on disk either way
-pub const DEFAULT_LIVE_LOG_LINES: usize = 20_000;
+pub const DEFAULT_LIVE_LOG_LINES: usize = 5_000;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(default)]
@@ -135,6 +135,15 @@ impl LauncherSettings {
                 oneclient_common::total_ram_mb(),
             ));
         }
+        if self.settings_version < 4 {
+            // Only replace previous stock defaults; preserve explicit user choices.
+            if self.max_concurrent_requests == 25 { self.max_concurrent_requests = 8; }
+            if self.live_log_lines == 20_000 { self.live_log_lines = DEFAULT_LIVE_LOG_LINES; }
+            self.dynamic_background_enabled = false;
+            self.animations_enabled = false;
+            self.open_game_log_on_launch = false;
+            self.allow_parallel_running_clusters = false;
+        }
         self.migrate_instance_content_views();
         self.settings_version = CURRENT_SETTINGS_VERSION;
     }
@@ -201,20 +210,20 @@ impl Default for LauncherSettings {
             auto_update: true,
             crash_reporting: true,
             discord_enabled: true,
-            max_concurrent_requests: 25,
+            max_concurrent_requests: 8,
             global_game_settings: GameSettingsProfile::default_global_profile(),
-            allow_parallel_running_clusters: true,
+            allow_parallel_running_clusters: false,
             launch_behaviour: LaunchBehaviour::default(),
-            open_game_log_on_launch: true,
+            open_game_log_on_launch: false,
             live_log_lines: DEFAULT_LIVE_LOG_LINES,
             // Mac apps stay in the Dock when their window closes
             run_in_background: cfg!(target_os = "macos"),
             show_tray_icon: true,
-            dynamic_background_enabled: true,
+            dynamic_background_enabled: false,
             start_maximized: false,
             hide_title_bar_buttons: false,
             window_frame_fix: None,
-            animations_enabled: true,
+            animations_enabled: false,
             high_contrast: false,
             controller_navigation: true,
             fullscreen_workspaces: true,
