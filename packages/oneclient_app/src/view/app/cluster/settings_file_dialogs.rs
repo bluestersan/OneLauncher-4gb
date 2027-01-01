@@ -47,15 +47,17 @@ impl Component for GameOptionsRow {
                 spawn(async move {
                     if let Some(entries) = oneclient_core::game::read_options(&game_dir).await {
                         let settings = HashMap::from([
-                            ("renderDistance".to_string(), "6".to_string()),
-                            ("simulationDistance".to_string(), "4".to_string()),
+                            // Conservative settings for low-end integrated/entry-level GPUs.
+                            ("renderDistance".to_string(), "4".to_string()),
+                            ("simulationDistance".to_string(), "3".to_string()),
                             ("graphics".to_string(), "fast".to_string()),
                             ("particles".to_string(), "2".to_string()),
-                            ("clouds".to_string(), "false".to_string()),
+                            ("renderClouds".to_string(), "off".to_string()),
                             ("entityShadows".to_string(), "false".to_string()),
                             ("biomeBlendRadius".to_string(), "0".to_string()),
                             ("entityDistanceScaling".to_string(), "0.5".to_string()),
-                            ("mipmapLevels".to_string(), "2".to_string()),
+                            ("mipmapLevels".to_string(), "0".to_string()),
+                            ("enableVsync".to_string(), "false".to_string()),
                         ]);
                         let edits = oneclient_core::game::changed_options(&entries, &settings);
                         if !edits.is_empty() {
