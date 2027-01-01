@@ -35,10 +35,41 @@ impl Component for GameOptionsRow {
         let dispatch = use_dispatch();
         let game_dir = self.game_dir.clone();
         let has_options = use_has_game_options(game_dir.clone());
+        let preset_dir = game_dir.clone();
+        let preset_dispatch = dispatch.clone();
+        let preset = Button::new()
+            .small()
+            .secondary()
+            .enabled(has_options && !running)
+            .on_press(move |_| {
+                let game_dir = preset_dir.clone();
+                let dispatch = preset_dispatch.clone();
+                spawn(async move {
+                    if let Some(entries) = oneclient_core::game::read_options(&game_dir).await {
+                        let settings = HashMap::from([
+                            ("renderDistance".to_string(), "6".to_string()),
+                            ("simulationDistance".to_string(), "4".to_string()),
+                            ("graphics".to_string(), "fast".to_string()),
+                            ("particles".to_string(), "2".to_string()),
+                            ("clouds".to_string(), "false".to_string()),
+                            ("entityShadows".to_string(), "false".to_string()),
+                            ("biomeBlendRadius".to_string(), "0".to_string()),
+                            ("entityDistanceScaling".to_string(), "0.5".to_string()),
+                            ("mipmapLevels".to_string(), "2".to_string()),
+                        ]);
+                        let edits = oneclient_core::game::changed_options(&entries, &settings);
+                        if !edits.is_empty() {
+                            dispatch.save_game_options(game_dir, edits);
+                        }
+                    }
+                });
+            })
+            .text("Apply performance preset");
         let button = rect()
             .horizontal()
             .cross_align(Alignment::Center)
             .spacing(8.)
+            .child(preset)
             .child(
                 Button::new()
                     .small()
