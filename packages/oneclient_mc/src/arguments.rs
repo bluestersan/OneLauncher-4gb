@@ -65,13 +65,18 @@ pub fn java_arguments(
     let mut custom = split_custom_args(&custom_args);
     drop_unsupported_flags(&mut custom, java_major);
 
+    // Respect collector choices supplied by Minecraft's version metadata as well
+    // as profile-level JVM arguments before adding launcher defaults.
+    let mut existing_jvm_args = parsed.clone();
+    existing_jvm_args.extend(custom.iter().cloned());
+
     parsed.extend(performance_flags(
         java_major,
         java_arch,
         mem_max,
         oneclient_common::total_ram_mb(),
         oneclient_common::total_cpu_cores(),
-        &custom,
+        &existing_jvm_args,
     ));
 
     if java_major >= 21 {
@@ -139,7 +144,10 @@ pub fn performance_flags(
     } else if use_g1 {
         flags.push("-XX:+UseG1GC".to_string());
         flags.push("-XX:+ParallelRefProcEnabled".to_string());
-        flags.push("-XX:MaxGCPauseMillis=50".to_string());
+        // A relaxed pause target avoids making the collector work too
+        // aggressively on small heaps, which is common on 4 GB systems.
+        let pause_target = if mem_max <= 2048 { 100 } else { 50 };
+        flags.push(format!("-XX:MaxGCPauseMillis={pause_target}"));
         flags.push("-XX:+ExplicitGCInvokesConcurrent".to_string());
     }
 
@@ -871,7 +879,7 @@ mod tests {
                     "-Xms512M".to_string(),
                     "-XX:+UseG1GC".to_string(),
                     "-XX:+ParallelRefProcEnabled".to_string(),
-                    "-XX:MaxGCPauseMillis=50".to_string(),
+                    format!("-XX:MaxGCPauseMillis={}", if mem <= 2048 { 100 } else { 50 }),
                     "-XX:+ExplicitGCInvokesConcurrent".to_string(),
                 ],
                 "{mem}M should get no hand-picked sizing"
@@ -1040,7 +1048,7 @@ mod tests {
                 "-Xms256M",
                 "-XX:+UseG1GC",
                 "-XX:+ParallelRefProcEnabled",
-                "-XX:MaxGCPauseMillis=50",
+                "-XX:MaxGCPauseMillis=100",
                 "-XX:+ExplicitGCInvokesConcurrent",
             ],
             "a start size above the maximum is refused by the JVM outright"
