@@ -196,7 +196,9 @@ fn main() {
     let cli = oneclient_cli::parse();
 
     let mut builder = Builder::new_multi_thread();
-    builder.enable_all().max_blocking_threads(64);
+    // Keep bursts of blocking file and image work from creating dozens of
+    // competing threads on low-core, low-memory systems.
+    builder.enable_all().max_blocking_threads(8);
 
     // Debug builds emit unoptimized async code that can overflow the default 2MB stack
     #[cfg(debug_assertions)]
