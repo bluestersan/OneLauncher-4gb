@@ -139,10 +139,6 @@ impl LauncherSettings {
             // Only replace previous stock defaults; preserve explicit user choices.
             if self.max_concurrent_requests == 25 { self.max_concurrent_requests = 8; }
             if self.live_log_lines == 20_000 { self.live_log_lines = DEFAULT_LIVE_LOG_LINES; }
-            self.dynamic_background_enabled = false;
-            self.animations_enabled = false;
-            self.open_game_log_on_launch = false;
-            self.allow_parallel_running_clusters = false;
         }
         self.migrate_instance_content_views();
         self.settings_version = CURRENT_SETTINGS_VERSION;
