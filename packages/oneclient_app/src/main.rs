@@ -348,7 +348,7 @@ fn main() {
             std::env::var("ONECLIENT_GPU_CACHE_BYTES")
                 .ok()
                 .and_then(|v| v.parse::<usize>().ok())
-                .unwrap_or(128 * 1024 * 1024),
+                .unwrap_or(64 * 1024 * 1024),
         )
         .with_plugin(oneclient_app::DialogFocusPlugin::default())
         .with_plugin(polyfrost_design::freya::controller::ControllerPlugin)
